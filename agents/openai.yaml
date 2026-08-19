@@ -1,0 +1,7 @@
+interface:
+  display_name: "加拿大打托信息"
+  short_description: "稳定更新加拿大打托Notion文档记录"
+  default_prompt: "Use $canada-pallet-notion-info to update the Canada palletizing Notion document with a new dated record."
+
+policy:
+  allow_implicit_invocation: true
