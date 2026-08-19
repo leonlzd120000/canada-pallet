@@ -1,6 +1,6 @@
 ---
 name: canada-pallet-notion-info
-description: Maintain the user's Canada palletizing information Notion document. Use when Codex needs to add, update, normalize, or sort Canada 打托信息 records; parse dated palletizing messages or screenshots with 商品明细; preserve the document field format instead of tables; calculate 支付金额 as 费用金额 * 1.01; and keep records sorted by 打托日期 newest first.
+description: Maintain the user's Canada palletizing information Notion document and remaining inventory outputs. Use when Codex needs to add, update, normalize, or sort Canada 打托信息 records; parse dated palletizing messages or screenshots with 商品明细; preserve the document field format instead of tables; calculate 支付金额 as 费用金额 * 1.01; keep records sorted by 打托日期 newest first; and automatically provide remaining inventory whenever inbound/outbound quantities change.
 ---
 
 # Canada Pallet Notion Info
@@ -85,6 +85,55 @@ Preserve SKU text as provided by the user unless matching an existing record req
 - `X 1TB black`
 
 If the user includes a screenshot checklist, read the visible SKU names and quantities from the image and combine them with the typed fields. Prefer typed text over screenshot text when they conflict.
+
+## Remaining Inventory
+
+When any inventory quantity changes, including new 打托出库 records or user-provided inventory corrections, provide the latest remaining inventory in the response whenever quantities are involved.
+
+Configure the user's initial inventory baseline before calculating remaining inventory.
+
+Treat all 打托信息 in Notion and the Excel workbook as outbound quantities. Normalize SKU aliases before calculating:
+
+- `X 1TB black`, `X 1TB(Black)` -> `X 1TB(Black)`
+- `S1TB white`, `S 1TB white`, `S 1TB(White)` -> `S 1TB(White)`
+- `S512`, `S 512` -> `S512`
+- `X2TB`, `X 2TB` -> `X2TB`
+
+Remaining inventory = initial inventory + inbound quantities - outbound quantities. For this skill, 打托 records are outbound unless the user explicitly states an inbound correction.
+
+In the remaining inventory output, omit any SKU whose remaining quantity is `0`.
+
+For outbound updates, respond with:
+
+```text
+MM-DD
+
+本次出库明细：
+
+SKU:数量
+出库总数：N
+
+剩余库存总数：
+
+SKU: 剩余数量
+```
+
+For inbound updates, respond with:
+
+```text
+MM-DD
+
+本次入库明细：
+
+SKU:数量
+入库总数：N
+
+剩余库存总数：
+
+SKU: 剩余数量
+```
+
+If the update changes no quantities, still confirm the edit but do not force an inventory block unless the user asks for current remaining inventory.
 
 ## Response Style
 
